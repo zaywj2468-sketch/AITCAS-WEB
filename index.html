@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>AI TCAS Smart System</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;500&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Prompt',sans-serif;margin:0;padding:20px;
+background:linear-gradient(135deg,#89f7fe,#66a6ff)}
+.card{max-width:1300px;margin:auto;background:#fff;padding:25px;border-radius:20px;
+box-shadow:0 20px 60px rgba(0,0,0,.25)}
+h1{text-align:center;margin-bottom:10px}
+
+.section{margin-top:15px;padding:15px;border-radius:15px}
+.tgat{background:#e0f7fa}
+.tpat{background:#fff3e0}
+.alevel{background:#f3e5f5}
+
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:14px}
+input,select{padding:6px;border-radius:6px;border:1px solid #ccc}
+
+button{background:#4e73df;color:white;border:none;padding:12px;border-radius:10px;
+margin-top:15px;width:100%;font-weight:bold;font-size:16px}
+
+.result{background:#e8f0fe;padding:12px;border-radius:12px;margin-top:10px}
+.ai{background:#fce4ff;padding:12px;border-radius:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🎓 AI TCAS University Calculator</h1>
+
+<select id="region" onchange="loadUni()">
+<option value="">เลือกภาค</option>
+<option>ภาคเหนือ</option><option>ภาคกลาง</option>
+<option>ภาคอีสาน</option><option>ภาคใต้</option>
+<option>ภาคตะวันออก</option><option>ภาคตะวันตก</option>
+</select>
+<select id="university" onchange="loadFaculty()"></select>
+<select id="faculty"></select>
+
+<!-- TGAT -->
+<div class="section tgat"><h3>📘 TGAT</h3>
+<div class="grid">
+<div>วิชา</div><div>คะแนน</div><div>%</div>
+<div>TGAT1</div><input id="TGAT1"><input id="TGAT1_w">
+<div>TGAT2</div><input id="TGAT2"><input id="TGAT2_w">
+<div>TGAT3</div><input id="TGAT3"><input id="TGAT3_w">
+</div></div>
+
+<!-- TPAT -->
+<div class="section tpat"><h3>📙 TPAT</h3>
+<div class="grid">
+<div>TPAT1</div><input id="TPAT1"><input id="TPAT1_w">
+<div>TPAT2</div><input id="TPAT2"><input id="TPAT2_w">
+<div>TPAT3</div><input id="TPAT3"><input id="TPAT3_w">
+<div>TPAT4</div><input id="TPAT4"><input id="TPAT4_w">
+<div>TPAT5</div><input id="TPAT5"><input id="TPAT5_w">
+</div></div>
+
+<!-- ALEVEL -->
+<div class="section alevel"><h3>📗 A-Level</h3>
+<div class="grid">
+<div>Math1</div><input id="Math1"><input id="Math1_w">
+<div>Math2</div><input id="Math2"><input id="Math2_w">
+<div>Sci</div><input id="Sci"><input id="Sci_w">
+<div>Physics</div><input id="Physics"><input id="Physics_w">
+<div>Chem</div><input id="Chem"><input id="Chem_w">
+<div>Bio</div><input id="Bio"><input id="Bio_w">
+<div>Thai</div><input id="Thai"><input id="Thai_w">
+<div>Social</div><input id="Social"><input id="Social_w">
+<div>Eng</div><input id="Eng"><input id="Eng_w">
+<div>Lang</div><input id="Lang"><input id="Lang_w">
+</div></div>
+
+<button onclick="calc()">🤖 วิเคราะห์โอกาสติด</button>
+<div id="result" class="result"></div>
+<div id="ai" class="ai"></div>
+</div>
+
+<script>
+const data={
+"ภาคเหนือ":{
+"เชียงใหม่":["แพทยศาสตร์","ทันตแพทยศาสตร์","วิศวกรรมศาสตร์","บริหารธุรกิจ"],
+"แม่ฟ้าหลวง":["แพทยศาสตร์","นิติศาสตร์","การจัดการ"],
+"นเรศวร":["แพทยศาสตร์","วิศวกรรมศาสตร์","นิติศาสตร์"],
+"พะเยา":["แพทยศาสตร์","IT","นิติศาสตร์"]
+},
+"ภาคกลาง":{
+"จุฬาลงกรณ์มหาวิทยาลัย":["แพทยศาสตร์","วิศวกรรมศาสตร์","นิเทศศาสตร์","พาณิชยศาสตร์"],
+"ธรรมศาสตร์":["นิติศาสตร์","รัฐศาสตร์","วิศวกรรมศาสตร์"],
+"มหิดล":["แพทยศาสตร์","เภสัชศาสตร์","ICT"],
+"เกษตรศาสตร์":["เกษตร","วิศวกรรมศาสตร์","เศรษฐศาสตร์"]
+},
+"ภาคอีสาน":{"ขอนแก่น":["แพทยศาสตร์","วิศวกรรมศาสตร์","บริหารธุรกิจ"]},
+"ภาคใต้":{"สงขลานครินทร์":["แพทยศาสตร์","วิศวกรรมศาสตร์"]},
+"ภาคตะวันออก":{"บูรพา":["วิศวกรรมศาสตร์","พยาบาลศาสตร์"]},
+"ภาคตะวันตก":{"ราชภัฏกาญจนบุรี":["ครุศาสตร์","วิทยาการจัดการ"]}
+};
+
+function loadUni(){let r=region.value;university.innerHTML="";faculty.innerHTML="";
+if(!data[r])return;Object.keys(data[r]).forEach(u=>university.innerHTML+=`<option>${u}</option>`);loadFaculty();}
+function loadFaculty(){let r=region.value,u=university.value;faculty.innerHTML="";
+if(!data[r]||!data[r][u])return;data[r][u].forEach(f=>faculty.innerHTML+=`<option>${f}</option>`);}
+
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+
+function calc(){
+let subs=["TGAT1","TGAT2","TGAT3","TPAT1","TPAT2","TPAT3","TPAT4","TPAT5",
+"Math1","Math2","Sci","Physics","Chem","Bio","Thai","Social","Eng","Lang"];
+let total=0,sumW=0;
+subs.forEach(s=>{let sc=v(s),w=v(s+"_w");total+=sc*(w/100);sumW+=w;});
+let chance=Math.min(99,Math.max(1,50+(total-60)*1.8));
+result.innerHTML=`คะแนนรวมถ่วงน้ำหนัก = ${total.toFixed(2)} | สัดส่วนรวม ${sumW}%`;
+ai.innerHTML=`🤖 AI ประเมินโอกาสติดคณะ ${faculty.value} มหาลัย ${university.value} ≈ <b>${chance.toFixed(0)}%</b>`;
+}
+</script>
+</body>
+</html>
